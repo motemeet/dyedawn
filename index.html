@@ -12,6 +12,7 @@
     --text-muted:#585c64;
     --border:#d9dbe0;
     --accent:#5b6372;
+    --download:#3b5bdb;
 }
 .dark{
     --bg:#0f1012;
@@ -20,6 +21,7 @@
     --text-muted:#9aa0a8;
     --border:#2c2f36;
     --accent:#7c8494;
+    --download:#5b7bff;
 }
 *{
     margin:0;
@@ -33,6 +35,13 @@ body{
     color:var(--text);
     transition: background 0.4s ease, color 0.4s ease;
     min-height:100vh;
+}
+/* 左上角喇叭按钮容器 */
+.ctrl-top-left{
+    position:fixed;
+    top:1.2rem;
+    left:1.2rem;
+    z-index:60;
 }
 .ctrl-top-right{
     position:fixed;
@@ -97,6 +106,57 @@ body{
     z-index:90;
 }
 .overlay.show{opacity:1;pointer-events:auto;}
+
+/* 公告弹窗 */
+.announce-overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.55);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    z-index:200;
+    padding:1rem;
+}
+.announce-box{
+    width:min(520px,92vw);
+    background:var(--bg-card);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:1.8rem;
+    color:var(--text);
+}
+.announce-box h4{
+    margin-bottom:1rem;
+    font-size:1.1rem;
+}
+.announce-box p{
+    line-height:1.7;
+    font-size:0.95rem;
+    color:var(--text-muted);
+    margin-bottom:1.4rem;
+}
+.announce-box a{
+    color:var(--download);
+    text-decoration:none;
+}
+.announce-box a:hover{
+    text-decoration:underline;
+}
+.announce-close{
+    width:100%;
+    padding:0.75rem;
+    border:1px solid var(--border);
+    background:var(--bg);
+    color:var(--text);
+    border-radius:8px;
+    cursor:pointer;
+    font-size:0.95rem;
+}
+.announce-close:hover{
+    border-color:var(--accent);
+}
+
 .theme-row{
     margin-top:2rem;
     display:flex;
@@ -131,7 +191,7 @@ body{
     width:22px;height:22px;
     border-radius:50%;
     background:#fff;
-    transition:transform 0.3s;
+    transition:transform:0.3s;
 }
 .dark .switch{background:#333740;}
 .dark .switch::after{transform:translateX(24px);}
@@ -223,11 +283,13 @@ body{
 
 .nav-group{
     display:flex;
+    flex-direction:column;
     gap:1rem;
     justify-content:center;
-    flex-wrap:wrap;
+    align-items:center;
 }
 .nav-btn{
+    width:240px;
     padding:0.95rem 1.8rem;
     font-size:1.05rem;
     border:1px solid var(--border);
@@ -295,6 +357,50 @@ body{
     word-break:break-all;
 }
 
+.download-card{
+    margin-top:2rem;
+    border:1px solid var(--border);
+    border-radius:16px;
+    background:var(--bg-card);
+    padding:2.4rem 2rem;
+    text-align:center;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+    transition: transform 0.25s ease, border-color 0.25s ease;
+}
+.download-card:hover{
+    transform: translateY(-4px);
+    border-color:var(--accent);
+}
+.download-card h3{
+    font-size:1.25rem;
+    font-weight:600;
+    margin-bottom:0.6rem;
+    letter-spacing:0.04em;
+}
+.download-desc{
+    color:var(--text-muted);
+    font-size:0.92rem;
+    margin-bottom:2rem;
+}
+.download-main-btn{
+    display:inline-block;
+    padding:1rem 2.8rem;
+    background:var(--download);
+    color:#fff;
+    border-radius:10px;
+    text-decoration:none;
+    font-weight:500;
+    transition: 0.22s ease;
+}
+.download-main-btn:hover{
+    filter:brightness(1.1);
+    transform: translateY(-2px);
+    box-shadow:0 6px 18px rgba(59, 91, 219, 0.22);
+}
+.download-main-btn:active{
+    transform: translateY(0px);
+}
+
 #pageTop{
     position:fixed;
     bottom:24px;
@@ -330,6 +436,27 @@ footer{
 </style>
 </head>
 <body>
+
+<!-- 公告弹窗 -->
+<div class="announce-overlay" id="announcePopup">
+    <div class="announce-box">
+        <h4>公告</h4>
+        <p>网站分享现已不更新 建议去新网站 <a href="https://motemeet.github.io/dweb/" target="_blank">motemeet.github.io/dweb/</a> 谢谢配合与陪伴。文件分享功能暂时无人维护，请注意链接跳转是否正确。</p>
+        <button class="announce-close" id="closeAnnounce">我知道了</button>
+    </div>
+</div>
+
+<!-- 左上角喇叭按钮 -->
+<div class="ctrl-top-left">
+    <button class="btn-setting" id="btnAnnounce">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+        </svg>
+    </button>
+</div>
+
 <div class="overlay" id="overlay"></div>
 <div class="ctrl-top-right">
     <button class="btn-setting" id="btnSetting">
@@ -383,6 +510,7 @@ footer{
 <main class="container">
     <div class="nav-group">
         <button class="nav-btn" id="goShare" data-i18n="shareBtn">网站分享</button>
+        <button class="nav-btn" id="goFile" data-i18n="fileBtn">文件分享</button>
     </div>
 </main>
 </div>
@@ -476,6 +604,18 @@ footer{
 </main>
 </div>
 
+<div id="filePage" class="page">
+<main class="container">
+    <a class="back-home" id="goHomeFromFile" href="#" data-i18n="backHome">返回首页</a>
+    <div class="section-label" data-i18n="fileCat">声库配布</div>
+    <div class="download-card">
+        <h3 data-i18n="file1">足立零ver3.1.2单独音</h3>
+        <p class="download-desc" data-i18n="fileDesc">UTAU 单独音声库</p>
+        <a class="download-main-btn" href="https://qu.ax/F6h9Q" download data-i18n="downloadBtn">立即下载</a>
+    </div>
+</main>
+</div>
+
 <footer>
     <p data-i18n="copyright">© 2026 Dyedawn All rights reserved.</p>
 </footer>
@@ -489,12 +629,17 @@ const i18nData = {
         darkmode:"明暗模式",
         language:"语言选择",
         shareBtn:"网站分享",
+        fileBtn:"文件分享",
         backHome:"返回首页",
         cat1:"工程配布",
         cat2:"世界计划",
         cat3:"实用工具",
         cat4:"MC工具",
         cat5:"友情网站",
+        fileCat:"声库配布",
+        file1:"足立零ver3.1.2单独音",
+        fileDesc:"UTAU 单独音声库",
+        downloadBtn:"立即下载",
         link1:"v站工程分享站",
         link2:"外网工程分享站",
         link3:"vocalfiles工程站",
@@ -520,12 +665,17 @@ const i18nData = {
         darkmode:"Dark Mode",
         language:"Language",
         shareBtn:"Website Links",
+        fileBtn:"File Download",
         backHome:"Back to Home",
         cat1:"Project Distribution",
         cat2:"Project Sekai",
         cat3:"Useful Tools",
         cat4:"MC Tools",
         cat5:"Friend Sites",
+        fileCat:"Voicebank Release",
+        file1:"Adachi Rei ver3.1.2 Single Phoneme",
+        fileDesc:"UTAU Single Phoneme Voicebank",
+        downloadBtn:"Download Now",
         link1:"V-Station Project Share",
         link2:"Overseas Project Site",
         link3:"vocalfiles Project Site",
@@ -551,12 +701,17 @@ const i18nData = {
         darkmode:"ダークモード",
         language:"言語選択",
         shareBtn:"サイトリンク",
+        fileBtn:"ファイル共有",
         backHome:"ホームへ戻る",
         cat1:"プロジェクト配布",
         cat2:"プロセカ",
         cat3:"便利ツール",
         cat4:"MCツール",
         cat5:"フレンドサイト",
+        fileCat:"声庫配布",
+        file1:"足立レイ ver3.1.2単独音",
+        fileDesc:"UTAU 単独音音源",
+        downloadBtn:"ダウンロード",
         link1:"vサイトプロジェクト共有",
         link2:"海外プロジェクトサイト",
         link3:"vocalfilesプロジェクトサイト",
@@ -579,7 +734,6 @@ const i18nData = {
     }
 };
 
-// i18n 切换函数
 function setLang(lang) {
     localStorage.setItem("siteLang", lang);
     document.querySelectorAll("[data-i18n]").forEach(el=>{
@@ -587,7 +741,6 @@ function setLang(lang) {
         el.innerText = i18nData[lang][key];
     })
 }
-// 读取本地存储语言
 let currentLang = localStorage.getItem("siteLang") || "zh";
 
 const btnSetting = document.getElementById('btnSetting');
@@ -598,15 +751,29 @@ const switchTheme = document.getElementById('switchTheme');
 const pageTop = document.getElementById('pageTop');
 const homePage = document.getElementById('homePage');
 const sharePage = document.getElementById('sharePage');
+const filePage = document.getElementById('filePage');
 const goShare = document.getElementById('goShare');
+const goFile = document.getElementById('goFile');
 const goHome = document.getElementById('goHome');
+const goHomeFromFile = document.getElementById('goHomeFromFile');
 const langSelect = document.getElementById('langSelect');
+const announcePopup = document.getElementById('announcePopup');
+const closeAnnounce = document.getElementById('closeAnnounce');
+const btnAnnounce = document.getElementById('btnAnnounce');
 
 langSelect.value = currentLang;
 setLang(currentLang);
 
 langSelect.onchange = function(){
     setLang(this.value);
+}
+
+// 喇叭按钮：打开公告
+btnAnnounce.onclick = ()=>{
+    announcePopup.style.display = "flex";
+}
+closeAnnounce.onclick = ()=>{
+    announcePopup.style.display = "none";
 }
 
 function openPanel(){
@@ -629,11 +796,24 @@ switchTheme.onclick = ()=>{
 goShare.onclick = ()=>{
     homePage.classList.remove('active');
     sharePage.classList.add('active');
+    filePage.classList.remove('active');
+    window.scrollTo({top:0,behavior:'smooth'});
+}
+goFile.onclick = ()=>{
+    homePage.classList.remove('active');
+    sharePage.classList.remove('active');
+    filePage.classList.add('active');
     window.scrollTo({top:0,behavior:'smooth'});
 }
 goHome.onclick = (e)=>{
     e.preventDefault();
     sharePage.classList.remove('active');
+    homePage.classList.add('active');
+    window.scrollTo({top:0,behavior:'smooth'});
+}
+goHomeFromFile.onclick = (e)=>{
+    e.preventDefault();
+    filePage.classList.remove('active');
     homePage.classList.add('active');
     window.scrollTo({top:0,behavior:'smooth'});
 }
